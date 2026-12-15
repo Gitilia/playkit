@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.6.0 — 2026-12-15
+
+- **Breaking:** depend on Zod 4 (`zod` ^4.6.6). `assertSchema` and `ApiClient` `schema` now take Zod 4 schemas. Call sites that build schemas with `z.object` / `z.string` / `safeParse` stay the same, but the schema must come from Zod 4. Zod 3 schema objects are not assignable to Zod 4's `ZodType` (the `Def` generic is gone; generics are `(output, input)`). Upgrade the consumer's `zod` dependency to v4 in the same change, or stop passing schemas into playkit until that upgrade. Apps that never pass a schema are unaffected.
+
 ## 0.5.0 — 2026-08-09
 
 - **Outline-session hardening** (aria twins, uploads, cookie→API):

@@ -1,6 +1,6 @@
 {
   "name": "@levkin/playkit",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Shared Playwright + API test kit — browser helpers, API client, logging, performance, Grafana/Prometheus metrics",
   "license": "MIT",
   "type": "module",
@@ -53,7 +53,7 @@
     "example:api": "tsx examples/api/health.example.ts"
   },
   "dependencies": {
-    "zod": "^3.24.0"
+    "zod": "^4.6.6"
   },
   "peerDependencies": {
     "@playwright/test": ">=1.40.0"

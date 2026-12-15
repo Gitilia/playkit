@@ -18,7 +18,7 @@ export interface ApiRequestOptions {
   body?: unknown;
   timeoutMs?: number;
   expectedStatus?: number | number[];
-  /** Optional Zod schema — response `data` is parsed/asserted when set. */
+  /** Optional Zod 4 schema. When set, `data` is replaced with the parsed output. */
   schema?: z.ZodType<unknown>;
 }
 
