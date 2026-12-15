@@ -13,6 +13,10 @@ export class SchemaAssertionError extends Error {
 /**
  * Assert `data` matches a Zod schema. Throws SchemaAssertionError on failure.
  * Prefer this over `as T` casts at API boundaries.
+ *
+ * `T` is the Zod 4 output (`ZodType<Output, Input = unknown>`). The schema
+ * must be built with Zod 4; a Zod 3 schema is a different type and will not
+ * assign.
  */
 export function assertSchema<T>(
   data: unknown,
