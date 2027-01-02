@@ -1,12 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Accessibility checks** — `assertA11y()` / `checkA11y()` scan a page with axe-core against WCAG 2.0–2.2 A/AA (`WCAG_AA_TAGS`). Options: `tags`, `include`, `exclude`, `disableRules`, `minImpact`, `legacyMode`, and `attachTo` to attach the report to the test. Failures throw `A11yAssertionError` with the text from `formatA11yReport()`. Requires the optional peer `@axe-core/playwright` (see `docs/A11Y.md`)
+- Selftest: `/a11y/pass` and `/a11y/fail` fixture pages
+
 ## 0.6.1 — 2027-01-02
 
 - **Fixed:** `MailpitClient` search now uses `/api/v1/search`, so `search` is honored and `waitForEmail({ to })` finds messages older than the newest 50.
 - **Fixed:** `ApiClient` `redactValues` are now hidden in logged headers and bodies and in error messages, as well as in logged URLs.
-
-- **Accessibility checks** — `assertA11y()` / `checkA11y()` scan a page with axe-core against WCAG 2.0–2.2 A/AA (`WCAG_AA_TAGS`). Options: `tags`, `include`, `exclude`, `disableRules`, `minImpact`, `legacyMode`, and `attachTo` to attach the report to the test. Failures throw `A11yAssertionError` with the text from `formatA11yReport()`. Requires the optional peer `@axe-core/playwright` (see `docs/A11Y.md`)
-- Selftest: `/a11y/pass` and `/a11y/fail` fixture pages
 
 ## 0.6.0 — 2026-12-15
 
