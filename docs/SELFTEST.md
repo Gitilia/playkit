@@ -39,7 +39,7 @@ public e2e must keep the default forbid-private behavior.
 ## CI
 
 `.gitea/workflows/ci.yml` job `selftest` runs in
-`mcr.microsoft.com/playwright:v1.61.1-jammy` (must match the pinned
+`mcr.microsoft.com/playwright:v1.66.1-jammy` (must match the pinned
 `@playwright/test` version) and executes `npm run selftest` after unit tests.
 Failures there mean a regression in kit browser/API helpers *before* a consumer
 pins a broken tag.

@@ -1,6 +1,6 @@
 {
   "name": "@levkin/playkit",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Shared Playwright + API test kit — browser helpers, API client, logging, performance, Grafana/Prometheus metrics",
   "license": "MIT",
   "type": "module",
@@ -70,7 +70,7 @@
   "devDependencies": {
     "@axe-core/playwright": "~4.13.0",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "1.61.1",
+    "@playwright/test": "1.66.1",
     "@types/node": "^22.15.0",
     "eslint": "^10.8.0",
     "globals": "^17.8.0",
