@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Tiny fake app for playkit CI self-tests.
- * Endpoints: GET /, GET /form, GET /api/health, GET /api/items, GET /api/boom (500)
+ * Endpoints: GET /, GET /form, GET /a11y/pass, GET /a11y/fail, GET /api/health, GET /api/items, GET /api/boom (500)
  */
 import http from 'node:http';
 import { URL } from 'node:url';
@@ -52,6 +52,38 @@ const FORM = `<!doctype html>
 </body>
 </html>`;
 
+const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+
+function a11yPage(title, body) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><title>${title} — Playkit selftest</title>
+  <style>body { background: #fff; color: #111; } .faint { color: #ccc; }</style>
+</head>
+<body>
+  <main>
+    <h1>${title}</h1>
+${body}
+  </main>
+</body>
+</html>`;
+}
+
+const A11Y_PASS = a11yPage('Accessible fixture', `
+    <img src="${PIXEL}" width="48" height="48" alt="Sample logo" />
+    <label for="email">Email</label>
+    <input id="email" type="email" />
+    <button type="button">Subscribe</button>`);
+
+const A11Y_FAIL = a11yPage('Inaccessible fixture', `
+    <section id="clean"><p>This section has no violations.</p></section>
+    <section id="broken">
+      <img id="logo" src="${PIXEL}" width="48" height="48" />
+      <button id="icon-only" type="button" style="width:48px;height:48px"></button>
+      <p id="faint" class="faint">Low contrast text</p>
+    </section>`);
+
 function json(res, status, body) {
   const payload = JSON.stringify(body);
   res.writeHead(status, {
@@ -70,6 +102,8 @@ const server = http.createServer((req, res) => {
   const u = new URL(req.url || '/', `http://${HOST}:${PORT}`);
   if (req.method === 'GET' && u.pathname === '/') return html(res, 200, HOME);
   if (req.method === 'GET' && u.pathname === '/form') return html(res, 200, FORM);
+  if (req.method === 'GET' && u.pathname === '/a11y/pass') return html(res, 200, A11Y_PASS);
+  if (req.method === 'GET' && u.pathname === '/a11y/fail') return html(res, 200, A11Y_FAIL);
   if (req.method === 'GET' && u.pathname === '/api/health') {
     return json(res, 200, { status: 'ok', service: 'playkit-selftest' });
   }

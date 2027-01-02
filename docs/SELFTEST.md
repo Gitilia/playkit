@@ -13,6 +13,7 @@ selftest/
   tests/
     browser.spec.ts      # BasePage, host guards, intercept, error monitor
     api.spec.ts          # ApiClient + Zod schema
+    a11y.spec.ts         # assertA11y / checkA11y on /a11y/pass and /a11y/fail
 ```
 
 Mail stays unit-tested only (Mailpit/Mailtrap need live SMTP traps). Selftest

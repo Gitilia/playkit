@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Accessibility checks** — `assertA11y()` / `checkA11y()` scan a page with axe-core against WCAG 2.0–2.2 A/AA (`WCAG_AA_TAGS`). Options: `tags`, `include`, `exclude`, `disableRules`, `minImpact`, `legacyMode`, and `attachTo` to attach the report to the test. Failures throw `A11yAssertionError` with the text from `formatA11yReport()`. Requires the optional peer `@axe-core/playwright` (see `docs/A11Y.md`)
+- Selftest: `/a11y/pass` and `/a11y/fail` fixture pages
+
 ## 0.6.0 — 2026-12-15
 
 - **Breaking:** depend on Zod 4 (`zod` ^4.6.6). `assertSchema` and `ApiClient` `schema` now take Zod 4 schemas. Call sites that build schemas with `z.object` / `z.string` / `safeParse` stay the same, but the schema must come from Zod 4. Zod 3 schema objects are not assignable to Zod 4's `ZodType` (the `Def` generic is gone; generics are `(output, input)`). Upgrade the consumer's `zod` dependency to v4 in the same change, or stop passing schemas into playkit until that upgrade. Apps that never pass a schema are unaffected.

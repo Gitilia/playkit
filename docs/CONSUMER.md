@@ -48,6 +48,9 @@ Store in Infisical `LevkinOps` / `Development` (path e.g. `/playkit/punimtag`):
 
 Sync into Gitea Actions secrets for the consumer repo.
 
+Optional accessibility checks need one more dev dependency:
+`npm install -D @axe-core/playwright`. See `docs/A11Y.md`.
+
 ## 4. Post-deploy smoke
 
 ```bash

@@ -95,9 +95,10 @@ test('sign-out stays on public host', async ({ page, playkitConfig, timings }) =
 | `withDialog` | Retry an action against a modal that might have silently closed, reopening it first |
 | `fillContentEditable` | Type into `contenteditable` rich-text fields with real paragraph breaks |
 | `runPersistentSession` | Keep one browser session open across runs via flag files instead of relaunching/re-authenticating |
+| `assertA11y` / `checkA11y` | axe-core accessibility scan against WCAG 2.x A/AA (optional peer `@axe-core/playwright`) |
 | `playkit` CLI | `init` scaffold + `smoke` post-deploy gate |
 
-See also `docs/NETWORK.md`, `docs/SELFTEST.md`, `docs/NPM_REGISTRY.md`, `docs/OPS.md`, `docs/IDEAS.md`, `docs/OUTLINE.md`.
+See also `docs/NETWORK.md`, `docs/A11Y.md`, `docs/SELFTEST.md`, `docs/NPM_REGISTRY.md`, `docs/OPS.md`, `docs/IDEAS.md`, `docs/OUTLINE.md`.
 
 ## Network (page traffic)
 
@@ -114,6 +115,22 @@ try {
   net.assertNoErrors();
 }
 ```
+
+## Accessibility (axe-core)
+
+Install the optional peer in the consumer repo: `npm install -D @axe-core/playwright`.
+
+```ts
+import { test } from '@playwright/test';
+import { assertA11y } from '@levkin/playkit';
+
+test('home page is accessible', async ({ page }, testInfo) => {
+  await page.goto('/');
+  await assertA11y(page, { exclude: '#chat-widget', attachTo: testInfo });
+});
+```
+
+`assertA11y` throws with each violation's impact, rule, selector, and suggested fix. `checkA11y` returns the same report without throwing. Options are in `docs/A11Y.md`.
 
 ## Resilient UI automation (third-party / adversarial SPAs)
 

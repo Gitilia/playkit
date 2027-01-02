@@ -43,3 +43,15 @@ export {
   type PersistentSessionOptions,
   type LaunchedSession,
 } from './persistentSession.js';
+export {
+  checkA11y,
+  assertA11y,
+  formatA11yReport,
+  A11yAssertionError,
+  WCAG_AA_TAGS,
+  type A11yImpact,
+  type A11yOptions,
+  type A11yNode,
+  type A11yViolation,
+  type A11yReport,
+} from './a11y.js';
