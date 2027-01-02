@@ -49,6 +49,17 @@ function statusOk(status: number, expected?: number | number[]): boolean {
   return list.includes(status);
 }
 
+function secretForms(values: string[]): string[] {
+  const forms = new Set<string>();
+  for (const value of values) {
+    if (!value) continue;
+    forms.add(value);
+    forms.add(JSON.stringify(value).slice(1, -1));
+    forms.add(new URLSearchParams({ v: value }).toString().slice(2));
+  }
+  return [...forms].sort((a, b) => b.length - a.length);
+}
+
 export class ApiClient {
   private readonly log: Logger;
   private readonly timeoutMs: number;
@@ -59,7 +70,7 @@ export class ApiClient {
     this.log = options.logger ?? createLogger({ name: 'ApiClient' });
     this.timeoutMs = options.timeoutMs ?? 30_000;
     this.headers = { Accept: 'application/json', ...(options.defaultHeaders ?? {}) };
-    this.redactValues = options.redactValues ?? [];
+    this.redactValues = secretForms(options.redactValues ?? []);
   }
 
   withAuthBearer(token: string): ApiClient {
@@ -69,7 +80,7 @@ export class ApiClient {
         ...this.headers,
         Authorization: `Bearer ${token}`,
       },
-      redactValues: [...this.redactValues, token],
+      redactValues: [...(this.options.redactValues ?? []), token],
       logger: this.log,
     });
   }
@@ -95,8 +106,8 @@ export class ApiClient {
 
     this.log.info('api.request', {
       method,
-      url: this.safeUrl(url),
-      headers: redactSecrets(headers),
+      url: this.redactText(url),
+      headers: this.redactDeep(redactSecrets(headers)),
     });
 
     try {
@@ -116,7 +127,12 @@ export class ApiClient {
       }
 
       if (opts.schema) {
-        data = assertSchema(data, opts.schema as z.ZodType<T>, `${method} ${path}`);
+        try {
+          data = assertSchema(data, opts.schema as z.ZodType<T>, `${method} ${path}`);
+        } catch (err) {
+          if (err instanceof Error) err.message = this.redactText(err.message);
+          throw err;
+        }
       }
 
       const response: ApiResponse<T> = {
@@ -131,16 +147,20 @@ export class ApiClient {
 
       this.log.info('api.response', {
         method,
-        url: this.safeUrl(url),
+        url: this.redactText(url),
         status: res.status,
         durationMs,
-        body: redactSecrets(typeof data === 'object' ? data : { text: text.slice(0, 500) }),
+        body: this.redactDeep(
+          redactSecrets(
+            typeof data === 'object' ? data : { text: this.redactText(text).slice(0, 500) },
+          ),
+        ),
       });
 
       if (!statusOk(res.status, opts.expectedStatus)) {
         const want = opts.expectedStatus ?? '2xx';
         throw new Error(
-          `API ${method} ${url} expected status ${want} but got ${res.status}: ${text.slice(0, 300)}`,
+          `API ${method} ${this.redactText(url)} expected status ${want} but got ${res.status}: ${this.redactText(text).slice(0, 300)}`,
         );
       }
 
@@ -170,11 +190,28 @@ export class ApiClient {
     return this.request<T>('DELETE', path, opts);
   }
 
-  private safeUrl(url: string): string {
-    let out = url;
+  private redactText(text: string): string {
+    let out = text;
     for (const secret of this.redactValues) {
-      if (secret) out = out.split(secret).join('[REDACTED]');
+      out = out.split(secret).join('[REDACTED]');
     }
     return out;
+  }
+
+  private redactDeep<T>(value: T): T {
+    if (this.redactValues.length === 0 || value == null) return value;
+    if (typeof value === 'string') return this.redactText(value) as T;
+    if (typeof value === 'number' && this.redactValues.includes(String(value))) {
+      return '[REDACTED]' as T;
+    }
+    if (Array.isArray(value)) return value.map((v) => this.redactDeep(v)) as T;
+    if (typeof value === 'object') {
+      const { toJSON } = value as { toJSON?: () => unknown };
+      if (typeof toJSON === 'function') return this.redactDeep(toJSON.call(value)) as T;
+      return Object.fromEntries(
+        Object.entries(value).map(([k, v]) => [this.redactText(k), this.redactDeep(v)]),
+      ) as T;
+    }
+    return value;
   }
 }

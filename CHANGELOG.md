@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.6.1 — 2027-01-02
+
+- **Fixed:** `MailpitClient` search now uses `/api/v1/search`, so `search` is honored and `waitForEmail({ to })` finds messages older than the newest 50.
+- **Fixed:** `ApiClient` `redactValues` are now hidden in logged headers and bodies and in error messages, as well as in logged URLs.
 
 ## 0.6.0 — 2026-12-15
 
