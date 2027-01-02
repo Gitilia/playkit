@@ -97,8 +97,9 @@ export class MailpitClient {
   }
 
   async listMessages(opts?: { search?: string }): Promise<MailpitMessageSummary[]> {
-    const url = new URL(`${this.baseUrl}/api/v1/messages`);
-    if (opts?.search) url.searchParams.set('query', opts.search);
+    const search = opts?.search?.trim();
+    const url = new URL(`${this.baseUrl}/api/v1/${search ? 'search' : 'messages'}`);
+    if (search) url.searchParams.set('query', search);
     url.searchParams.set('limit', '50');
     const res = await fetch(url, { headers: this.headers() });
     const text = await res.text();
@@ -136,7 +137,7 @@ export class MailpitClient {
     const timeoutMs = opts.timeoutMs ?? 60_000;
     const pollMs = opts.pollMs ?? 2_000;
     const started = Date.now();
-    const search = opts.search || opts.to || undefined;
+    const search = opts.search || (opts.to ? `to:"${opts.to}"` : undefined);
 
     while (Date.now() - started < timeoutMs) {
       const list = await this.listMessages({ search });

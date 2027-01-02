@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, afterEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest';
 import { MailpitClient, loadMailpitConfig } from './mailpit.js';
 
 describe('loadMailpitConfig', () => {
@@ -29,7 +29,7 @@ describe('MailpitClient', () => {
       'fetch',
       vi.fn(async (url: string) => {
         const u = String(url);
-        if (u.includes('/api/v1/messages') && !u.includes('/message/')) {
+        if (u.includes('/api/v1/search')) {
           return {
             ok: true,
             status: 200,
@@ -69,5 +69,53 @@ describe('MailpitClient', () => {
     });
     expect(msg.ID).toBe('abc');
     expect(msg.HTML).toContain('reset-password');
+  });
+
+  describe('search', () => {
+    const inbox = [
+      { ID: 'newest', Subject: 'Newsletter', To: [{ Address: 'other@example.com' }] },
+      { ID: 'verify', Subject: 'Verify', To: [{ Address: 'e2e+1@example.com' }] },
+    ];
+    let requests: URL[];
+
+    beforeEach(() => {
+      requests = [];
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (url: string | URL) => {
+          const u = new URL(String(url));
+          requests.push(u);
+          const query = u.searchParams.get('query') ?? '';
+          let body: unknown;
+          if (u.pathname === '/api/v1/messages') body = { messages: inbox };
+          else if (u.pathname === '/api/v1/search') {
+            body = { messages: /Verify|e2e\+1@example\.com/.test(query) ? [inbox[1]] : [] };
+          } else body = inbox.find((m) => u.pathname === `/api/v1/message/${m.ID}`);
+          return { ok: true, status: 200, text: async () => JSON.stringify(body) };
+        }),
+      );
+    });
+
+    const client = new MailpitClient({ baseUrl: 'http://mailpit.test' });
+
+    it('honors a search-only wait through /api/v1/search', async () => {
+      const msg = await client.waitForEmail({ search: 'subject:"Verify"', timeoutMs: 500 });
+      expect(msg.ID).toBe('verify');
+      expect(requests[0].pathname).toBe('/api/v1/search');
+      expect(requests[0].searchParams.get('query')).toBe('subject:"Verify"');
+      expect(requests[0].searchParams.get('limit')).toBe('50');
+    });
+
+    it('searches by recipient when only `to` is given', async () => {
+      const msg = await client.waitForEmail({ to: 'e2e+1@example.com', timeoutMs: 500 });
+      expect(msg.ID).toBe('verify');
+      expect(requests[0].searchParams.get('query')).toBe('to:"e2e+1@example.com"');
+    });
+
+    it('lists /api/v1/messages without a search term', async () => {
+      expect(await client.listMessages({ search: '' })).toHaveLength(2);
+      expect(requests[0].pathname).toBe('/api/v1/messages');
+      expect(requests[0].searchParams.has('query')).toBe(false);
+    });
   });
 });
