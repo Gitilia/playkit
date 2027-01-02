@@ -28,6 +28,10 @@ Pulled from real friction driving LinkedIn (third-party, bot-walled, no test ids
 - [x] `runPersistentSession` — flag-file-driven long-lived browser session (RUN/READY/CLOSE), auto-relaunch on crash
 - [x] `NetworkErrorMonitor` `useDefaultExcludes` + `COMMON_NOISE_PATTERNS` (ad/telemetry noise preset)
 
+## Done since v0.6.0
+
+- [x] **A11y** — `assertA11y` / `checkA11y` around `@axe-core/playwright` (optional peer), WCAG 2.x A/AA by default (`docs/A11Y.md`)
+
 ## Done since v0.4.0 (ops)
 
 - [x] **Wire `NPM_PUBLISH_TOKEN` / `write:package`** — `@levkin/playkit@0.4.0` published; Actions secret + `vault_playkit_npm_token`; release job no longer soft-fails (`docs/OPS.md`)
@@ -40,7 +44,6 @@ Pulled from real friction driving LinkedIn (third-party, bot-walled, no test ids
 ## Later (v0.5+) — professional polish
 
 - [ ] **Web Vitals** (LCP/CLS/INP) collection via Playwright CDP + metrics labels
-- [ ] **A11y** — axe-core wrapper as optional peer
 - [ ] **Visual regression** — screenshot baselines with per-project bucket (MinIO)
 - [ ] **Contract testing** — OpenAPI-driven API suite generator
 - [ ] **Multi-browser matrix helper** — chromium/firefox/webkit project factory

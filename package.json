@@ -56,14 +56,19 @@
     "zod": "^4.6.6"
   },
   "peerDependencies": {
+    "@axe-core/playwright": "^4.10.0",
     "@playwright/test": ">=1.40.0"
   },
   "peerDependenciesMeta": {
+    "@axe-core/playwright": {
+      "optional": true
+    },
     "@playwright/test": {
       "optional": true
     }
   },
   "devDependencies": {
+    "@axe-core/playwright": "~4.13.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "1.66.1",
     "@types/node": "^22.15.0",

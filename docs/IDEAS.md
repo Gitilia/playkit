@@ -9,6 +9,9 @@ also live in `ROADMAP.md` — this page expands *why* / *how*, not just the chec
   [`playwright-utils`](https://github.com/seontechnologies/playwright-utils)
   (spy/stub + background 4xx/5xx “Sentry for tests”), trimmed to Levkin needs.
 
+- **Accessibility checks** — `assertA11y` / `checkA11y` wrap axe-core as an
+  optional peer. See `docs/A11Y.md`.
+
 ## Documented next (not implemented yet)
 
 ### Test burn-in (flake detection)
@@ -42,7 +45,7 @@ Keep as a simplification option if Pushgateway ops cost ever hurts.
 
 ### Enterprise polish already on the roadmap
 
-Contract testing (OpenAPI), axe-core a11y, and visual regression match what
+Contract testing (OpenAPI) and visual regression match what
 `kitium-ai/playwright-helpers` treats as table stakes — already listed under
 v0.5+ in `ROADMAP.md`; no extra checklist needed.
 

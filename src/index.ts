@@ -44,6 +44,11 @@ export {
   runPersistentSession,
   isBrowserCrashError,
   setFilesViaChooser,
+  checkA11y,
+  assertA11y,
+  formatA11yReport,
+  A11yAssertionError,
+  WCAG_AA_TAGS,
   type ClickOptions,
   type FillOptions,
   type GotoOptions,
@@ -60,6 +65,11 @@ export {
   type FillContentEditableOptions,
   type PersistentSessionOptions,
   type LaunchedSession,
+  type A11yImpact,
+  type A11yOptions,
+  type A11yNode,
+  type A11yViolation,
+  type A11yReport,
 } from './browser/index.js';
 
 export {
